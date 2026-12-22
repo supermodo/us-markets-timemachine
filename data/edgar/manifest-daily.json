@@ -4133,6 +4133,32 @@
           "source": "edgar"
         }
       ]
+    },
+    {
+      "started_at": "2026-12-22T04:59:38Z",
+      "finished_at": "2026-12-22T04:59:38Z",
+      "files": [
+        {
+          "name": "company_tickers.json",
+          "status": "ok",
+          "stored_path": "data/edgar/company_tickers/2026/2026-12-21.gz",
+          "sha256": "dca35486356ab85d160655debfe2faa970ac58af25afd4ec4d53571d1b94289e",
+          "row_count": 10314,
+          "file_creation_time": null,
+          "reason": null,
+          "source": "edgar"
+        },
+        {
+          "name": "company_tickers_exchange.json",
+          "status": "ok",
+          "stored_path": "data/edgar/company_tickers_exchange/2026/2026-12-21.gz",
+          "sha256": "960da091e7c4ef77afc0362d6a89b084e399d1bde7104faf5cf9a9973dc11fcd",
+          "row_count": 10314,
+          "file_creation_time": null,
+          "reason": null,
+          "source": "edgar"
+        }
+      ]
     }
   ]
 }
