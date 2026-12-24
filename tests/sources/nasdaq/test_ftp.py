@@ -8,6 +8,7 @@ from ftplib import error_perm, error_temp
 import pytest
 
 from timemachine.sources.nasdaq import ftp
+from timemachine.sources.nasdaq.config import MIRRORED_ARCHIVES
 from timemachine.sources.nasdaq.discovery import SymDirEntry, ftp_list_symdir
 from timemachine.sources.nasdaq.mirror import ftp_list_archive
 
@@ -44,6 +45,26 @@ class ScriptedFTP:
             callback(line)
         if error is not None:
             raise error
+
+
+class StalledFTP:
+    """Every connection times out until the simulated clock passes `stall_seconds`."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, stall_seconds: float, cost: int = 1):
+        self.now = 0.0
+        self.stall_seconds = stall_seconds
+        self.cost = cost  # timeouts burned per failed attempt
+        monkeypatch.setattr(ftp, "FTP", self)
+        monkeypatch.setattr(ftp.time, "sleep", self._advance)
+
+    def _advance(self, seconds: float) -> None:
+        self.now += seconds
+
+    def __call__(self, _host: str, timeout: float) -> ScriptedFTP:
+        if self.now < self.stall_seconds:
+            self._advance(timeout * self.cost)
+            raise TimeoutError("timed out")
+        return ScriptedFTP([([LINE], None)])(_host, timeout)
 
 
 @pytest.fixture
@@ -91,17 +112,33 @@ def test_temporary_ftp_reply_is_retried(monkeypatch, sleeps):
 
 
 def test_exhausted_attempts_raise_the_last_error(monkeypatch, sleeps):
-    scripted = _script(
-        monkeypatch,
-        ([], TimeoutError("first")),
-        ([], TimeoutError("second")),
-        ([], TimeoutError("timed out")),
-    )
+    earlier = [([], TimeoutError("earlier"))] * (ftp.MAX_ATTEMPTS - 1)
+    scripted = _script(monkeypatch, *earlier, ([], TimeoutError("timed out")))
 
     with pytest.raises(TimeoutError, match="timed out"):
         ftp_list_archive("shorthalts")
-    assert scripted.connections == 3
-    assert len(sleeps) == 2
+    assert scripted.connections == ftp.MAX_ATTEMPTS
+    assert len(sleeps) == ftp.MAX_ATTEMPTS - 1
+
+
+def test_listing_outlasts_a_stall_of_several_minutes(monkeypatch):
+    # Longer than the worst stall seen so far (the 2026-11-14 run took 198s).
+    StalledFTP(monkeypatch, stall_seconds=240)
+
+    assert ftp_list_archive("shorthalts") == ["shorthalts20261102.txt"]
+
+
+def test_dead_server_leaves_the_job_time_to_finish(monkeypatch):
+    # A stalled data channel costs two timeouts: the read, then the QUIT on close.
+    server = StalledFTP(monkeypatch, stall_seconds=float("inf"), cost=2)
+
+    with pytest.raises(TimeoutError):
+        ftp_list_archive("shorthalts")
+
+    # Every listing of a run failing must stay well inside daily.yml's 60-minute
+    # limit; a killed job writes no manifest.
+    listings = len(MIRRORED_ARCHIVES) + 1  # + discovery
+    assert server.now * listings < 40 * 60
 
 
 def test_permanent_ftp_reply_is_not_retried(monkeypatch, sleeps):
