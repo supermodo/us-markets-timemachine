@@ -7,21 +7,25 @@ from nasdaqtrader.com.
 import time
 from ftplib import FTP, all_errors, error_perm
 
-from timemachine.http import DEFAULT_BACKOFF_BASE, DEFAULT_MAX_RETRIES
-
 FTP_HOST = "ftp.nasdaqtrader.com"
 FTP_BASE_DIR = "/SymbolDirectory"
+
+# The server stalls for minutes at a time (the 2026-11-14 run needed 198s, and
+# on 2026-12-19 three attempts over ~95s all timed out), so the HTTPS fetcher's
+# short backoff is not enough here. This spreads attempts over ~5 minutes, while
+# a dead server still fails every listing of a run within the job's time limit.
+MAX_ATTEMPTS = 6
+BACKOFF_BASE = 5.0  # 5s, 10s, 20s, 40s, 80s
 
 
 def list_directory(directory: str = FTP_BASE_DIR, *, timeout: float = 30.0) -> list[str]:
     """Return the non-blank raw LIST lines for `directory`.
 
-    The server occasionally times out on one of a run's several listings, and a
-    failed listing turns the whole run red and opens an issue, so transient
-    errors get the same bounded retry as HTTPS fetches. Permanent replies
+    A failed listing turns the whole run red and opens an issue, so transient
+    errors are retried for long enough to outlast a stall. Permanent replies
     (error_perm, e.g. 550) would only fail again and are raised at once.
     """
-    for attempt in range(DEFAULT_MAX_RETRIES):
+    for attempt in range(MAX_ATTEMPTS):
         # Fresh per attempt: an interrupted LIST leaves a partial directory.
         lines: list[str] = []
         try:
@@ -33,7 +37,7 @@ def list_directory(directory: str = FTP_BASE_DIR, *, timeout: float = 30.0) -> l
         except error_perm:
             raise
         except all_errors:
-            if attempt + 1 == DEFAULT_MAX_RETRIES:
+            if attempt + 1 == MAX_ATTEMPTS:
                 raise
-            time.sleep(DEFAULT_BACKOFF_BASE * (2**attempt))
+            time.sleep(BACKOFF_BASE * (2**attempt))
     return [line for line in lines if line.strip()]
