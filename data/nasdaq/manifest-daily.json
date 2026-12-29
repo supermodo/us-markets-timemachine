@@ -158789,6 +158789,92 @@
           "source": "nasdaq"
         }
       ]
+    },
+    {
+      "started_at": "2026-12-29T05:26:06Z",
+      "finished_at": "2026-12-29T05:26:25Z",
+      "files": [
+        {
+          "name": "nasdaqtraded.txt",
+          "status": "ok",
+          "stored_path": "data/nasdaq/nasdaqtraded/2026/2026-12-28.txt.gz",
+          "sha256": "6a50f533bd135da04d08f83e04ad97b4c4fd0df04e5d04d1c1ac165c90e95071",
+          "row_count": 13299,
+          "file_creation_time": "File Creation Time: 1228202621:32|||||",
+          "reason": null,
+          "source": "nasdaq"
+        },
+        {
+          "name": "nasdaqlisted.txt",
+          "status": "ok",
+          "stored_path": "data/nasdaq/nasdaqlisted/2026/2026-12-28.txt.gz",
+          "sha256": "a28435b5aab1166ff5565136ec17dc425ee5b02a7aca13ecd59d1c2b70d69e6c",
+          "row_count": 5580,
+          "file_creation_time": "File Creation Time: 1228202621:31|||||||",
+          "reason": null,
+          "source": "nasdaq"
+        },
+        {
+          "name": "otherlisted.txt",
+          "status": "ok",
+          "stored_path": "data/nasdaq/otherlisted/2026/2026-12-28.txt.gz",
+          "sha256": "5c3ca214423c208687608a5cc128e03c6229d511cca280926357c2aa5e1597e3",
+          "row_count": 7719,
+          "file_creation_time": "File Creation Time: 1228202621:31||||||",
+          "reason": null,
+          "source": "nasdaq"
+        },
+        {
+          "name": "TradingSystemAddsDeletes.txt",
+          "status": "ok",
+          "stored_path": "data/nasdaq/TradingSystemAddsDeletes/2026/2026-12-28.txt.gz",
+          "sha256": "7c283d1b7b91b55f5fd4011e6ee85e7ca63a40e6cc7dd51bc79abff7b831dd1a",
+          "row_count": 12,
+          "file_creation_time": "File Creation Time: 1228202621:32|||||",
+          "reason": null,
+          "source": "nasdaq"
+        },
+        {
+          "name": "NasdaqWhenIssueWhenDistributed.txt",
+          "status": "ok",
+          "stored_path": "data/nasdaq/NasdaqWhenIssueWhenDistributed/2026/2026-12-28.txt.gz",
+          "sha256": "80474597bb70e3e03f343cfa7d1ab03fd3bd0ba7082af228157dca8241039813",
+          "row_count": 5586,
+          "file_creation_time": null,
+          "reason": null,
+          "source": "nasdaq"
+        },
+        {
+          "name": "NasdaqListedRoundLotUpdates.txt",
+          "status": "ok",
+          "stored_path": "data/nasdaq/NasdaqListedRoundLotUpdates/2026/2026-12-28.txt.gz",
+          "sha256": "844f0b46fc7aa9b735aa8c033c3f97fffe85b9507bb26b6f64b40597afef8b99",
+          "row_count": 5636,
+          "file_creation_time": "2026-10-01 02:35:26,,,,",
+          "reason": null,
+          "source": "nasdaq"
+        },
+        {
+          "name": "regsho/nasdaqth20261228.txt",
+          "status": "ok",
+          "stored_path": "data/nasdaq/regsho/2026/nasdaqth20261228.txt.gz",
+          "sha256": "fcf4ccc026e2ea5c996825efe44e71a6094d3b076d1c9e0e7ed36a291ed9f225",
+          "row_count": 95,
+          "file_creation_time": null,
+          "reason": null,
+          "source": "nasdaq"
+        },
+        {
+          "name": "shorthalts/shorthalts20261228.txt",
+          "status": "ok",
+          "stored_path": "data/nasdaq/shorthalts/2026/shorthalts20261228.txt.gz",
+          "sha256": "89e6b1b974d8789780d085f29e54f2335367c196037ef09edc37cc0b23d4e2c3",
+          "row_count": 684,
+          "file_creation_time": null,
+          "reason": null,
+          "source": "nasdaq"
+        }
+      ]
     }
   ]
 }
